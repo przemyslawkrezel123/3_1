@@ -1,77 +1,51 @@
-(function () {
-  const example = document.getElementById('example')
-  const cw1 = document.getElementById('cw1')
-  const cw2 = document.getElementById('cw2')
-  const cw3 = document.getElementById('cw3')
-  const answer = document.getElementById('answer')
+    const input = document.getElementById("capitalInput");
+    const button = document.getElementById("searchBtn");
+    const tableBody = document.getElementById("resultsBody");
+    const errorBox = document.getElementById("error");
+    const statusInfo = document.getElementById("status");
 
-  example.addEventListener("click", function () {
-    fetch('https://jsonplaceholder.typicode.com/posts')
-      .then(response => response.json())
-      .then(array => {
-        console.log(array)
-        answer.innerHTML = JSON.stringify(array);
-      })
-  })
+    button.addEventListener("click", () => {
+      const capital = input.value.trim();
+      if (!capital) {
+        errorBox.textContent = "Podaj nazwę stolicy.";
+        errorBox.style.display = "block";
+        return;
+      }
+      searchCountry(capital);
+    });
 
-  cw1.addEventListener("click", function () {
-    //TODO
-    answer.innerHTML = 'Loading...';
-    
-    fetch('https://jsonplaceholder.typicode.com/posts')
-      .then(response => response.json())
-      .then(posts => {
-        answer.innerHTML = '';
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") button.click();
+    });
 
-        posts.forEach(post => {
-          const div = document.createElement('div');
-          div.classList.add('post');
-          div.innerHTML = `
-            <h3>${post.title}</h3>
-            <p>${post.body}</p>
-          `;
-          answer.appendChild(div);
+    async function searchCountry(capital) {
+      errorBox.style.display = "none";
+      tableBody.innerHTML = `<tr><td colspan="5">Wczytywanie danych</td></tr>`;
+      statusInfo.textContent = `zapytanie: https://restcountries.com/v3.1/capital/${capital}`;
+
+      try {
+        const res = await fetch(`https://restcountries.com/v3.1/capital/${capital}`);
+        if (!res.ok) throw new Error("Nie znaleziono kraju");
+        const data = await res.json();
+
+        tableBody.innerHTML = "";
+        data.forEach(country => {
+          const name = country.name?.common || "-";
+          const capital = country.capital ? country.capital[0] : "-";
+          const population = country.population?.toLocaleString() || "-";
+          const region = country.region || "-";
+          const subregion = country.subregion || "-";
+
+          const row = `<tr>
+            <td>${name}</td>
+            <td>${capital}</td>
+            <td>${population}</td>
+            <td>${region}</td>
+            <td>${subregion}</td>
+          </tr>`;
+          tableBody.innerHTML += row;
         });
-      })
- 
-  })
-
-  cw2.addEventListener("click", function () {
-    //TODO
-    
-    fetch('https://jsonplaceholder.typicode.com/posts/1')
-      .then(response => response.json())
-      .then(post =>{
-        answer.innerHTML = `
-          <div class="post">
-            <h3>${post.title}</h3>
-            <p>${post.body}</p>
-          </div>;
-        `;
-      })
-        
-  })
-
-  cw3.addEventListener("click", function () {
-    //TODO
-      answer.innerHTML = 'Processing...';
-    
-    fetch('https://jsonplaceholder.typicode.com/posts', {
-      method: 'POST',
-      body: JSON.stringify({
-        title: 'nowy post',
-        body: 'tekst nowego postu',
-        userId: 1,
-      }),
-      headers: {
-        contentType: 'application/json; charset=UTF-8', 
-      },
-    })
-      .then(response => response.json())
-      .then(json =>{
-        console.log('odpowiedz serwera', json);
-        answer.innerHTML = `Dodano nowy post o id: ${json.id}`;
-      })
-  })
-  
-})();
+      } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="5">Błąd: ${err.message}</td></tr>`;
+      }
+    }

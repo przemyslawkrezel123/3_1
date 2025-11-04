@@ -3,18 +3,32 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width">
-    <title>repl.it</title>
-    <link href="style.css" rel="stylesheet" type="text/css" />
+    <title>Wyszukiwarka kraju - REST COUNTRIES </title>
+    <link rel="stylesheet" href="style.css"
   </head>
   <body>
-    <div>
-      <button id="example">example</button>
-      <button id="cw1">cw1</button>
-      <button id="cw2">cw2</button>
-      <button id="cw3">cw3</button>
-    </div>
-    
-    <div id="answer">
+    <div class="card">
+      <h1>Wyszukaj kraj według <span class="muted">stolicy</span></h1>
+      <div class="controls">
+        <input id="capitalInput" type="text" placeholder="Wpisz nazwę stolicy" aria-label="Nazwa stolicy" />
+        <button id="searchBtn">Szukaj</button>
+      </div>
+      <p id="status"></p>
+      <p id="error" style="display:none"></p>
+      <table aria-live="polite" id="resultsTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Capital</th>
+            <th>Population</th>
+            <th>Region</th>
+            <th>Subregion</th>
+         </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td colspan="5" class="muted">Brak wyników. Wpisz stolicę i kliknij "Szukaj".</td></tr>
+        </tbody>
+      </table>
     </div>
     
     <script src="script.js"></script>
